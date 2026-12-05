@@ -14,6 +14,10 @@ use serde_json::Value;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 // The CLI's figure, above the 35 s snapshot bound of a first report, so the API's own 503s arrive.
 const REQUEST_TIMEOUT: Duration = Duration::from_mins(1);
+// The operator reads every member's health in turn on each pass. A frozen member takes the
+// connection and never answers, and at REQUEST_TIMEOUT it held back the leader's label for a minute.
+// The pods' own probes give up after 5 s too.
+const HEALTH_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_BODY: usize = 8 * 1024 * 1024;
 
 /// Told of every call: method, route template (never the URL), status (0 for a network error).
@@ -182,7 +186,15 @@ impl Client {
         }
         let none = SecretString::from(String::new());
         let health: Health = self
-            .json(Method::GET, "/api/health", "/api/health", &none, None, None)
+            .json(
+                Method::GET,
+                "/api/health",
+                "/api/health",
+                &none,
+                None,
+                None,
+                Some(HEALTH_TIMEOUT),
+            )
             .await?;
         Ok(health.quorum.unwrap_or(QuorumView {
             predates: true,
@@ -195,8 +207,16 @@ impl Client {
     /// # Errors
     /// See [`Error`]. An API older than the switch answers 404.
     pub async fn drain(&self, key: &SecretString) -> Result<Drain, Error> {
-        self.json(Method::GET, "/api/drain", "/api/drain", key, None, None)
-            .await
+        self.json(
+            Method::GET,
+            "/api/drain",
+            "/api/drain",
+            key,
+            None,
+            None,
+            None,
+        )
+        .await
     }
 
     /// `PUT /api/drain`: starts or lifts a drain, and answers the state after it.
@@ -212,10 +232,12 @@ impl Client {
             key,
             None,
             Some(&body),
+            None,
         )
         .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn json<T: serde::de::DeserializeOwned>(
         &self,
         method: Method,
@@ -224,14 +246,16 @@ impl Client {
         key: &SecretString,
         idempotency_key: Option<&str>,
         body: Option<&Value>,
+        timeout: Option<Duration>,
     ) -> Result<T, Error> {
         decode(
-            self.call(method, route, path, key, idempotency_key, body)
+            self.call(method, route, path, key, idempotency_key, body, timeout)
                 .await?,
         )
         .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn call(
         &self,
         method: Method,
@@ -240,6 +264,8 @@ impl Client {
         key: &SecretString,
         idempotency_key: Option<&str>,
         body: Option<&Value>,
+        // None keeps the client's REQUEST_TIMEOUT.
+        timeout: Option<Duration>,
     ) -> Result<Response, Error> {
         let name = method_name(&method);
         let mut request = self
@@ -251,6 +277,9 @@ impl Client {
         }
         if let Some(body) = body {
             request = request.json(body);
+        }
+        if let Some(timeout) = timeout {
+            request = request.timeout(timeout);
         }
         let response = request.send().await;
         let status = response.as_ref().map_or(0, |r| r.status().as_u16());
@@ -419,6 +448,24 @@ mod tests {
         assert!(!off.predates && !off.enabled);
         let on = health(json!({"quorum": {"enabled": true, "leader": true, "term": 3}})).await;
         assert!(!on.predates && on.leader && on.term == 3);
+    }
+
+    #[tokio::test]
+    async fn a_member_that_takes_the_connection_and_never_answers_is_given_up_on() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/api/health"))
+            .respond_with(ResponseTemplate::new(200).set_delay(HEALTH_TIMEOUT * 4))
+            .mount(&server)
+            .await;
+        let start = std::time::Instant::now();
+        let error = client(&server).quorum().await.unwrap_err();
+        assert_eq!(error.name(), "Unavailable");
+        assert!(
+            start.elapsed() < HEALTH_TIMEOUT * 2,
+            "waited {:?}",
+            start.elapsed()
+        );
     }
 
     #[tokio::test]
