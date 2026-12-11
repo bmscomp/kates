@@ -324,7 +324,7 @@ func mcpActivityTestsSince(ctx context.Context, call *mcpCall, since time.Time, 
 // are injected for part of its run, or one whose backend process stopped
 // before it ended and has not started again to mark it INTERRUPTED
 // (DisruptionLauncher.java:95-123, DisruptionReportRepository.java:35-43,
-// DisruptionOrphanReconciler.java:412-446).
+// DisruptionOrphanReconciler.java:411-445).
 func mcpActivityDisruptionsSince(ctx context.Context, call *mcpCall, since time.Time, page mcpActivityPage) (mcpActivityDisruptions, error) {
 	out := mcpActivityDisruptions{StoredAsRunning: []mcpActivityDisruptionRow{}, Since: []mcpActivityDisruptionRow{}}
 	for p := 0; p < mcpActivityMaxPages; p++ {
@@ -465,7 +465,7 @@ var mcpCaveatsRunsActivity = []mcpCaveat{
 			mcpAnchoredRef(mcpJava+"security/GrpcApiKeyInterceptor.java:67-70,100,156-159",
 				"static final Map<String, String> AUDITED", "audit(action, method, Status.Code.PERMISSION_DENIED",
 				"private void audit("),
-			mcpAnchoredRef(mcpJava+"schedule/TestScheduler.java:117-123", "Actor.SCHEDULER"),
+			mcpAnchoredRef(mcpJava+"schedule/TestScheduler.java:118-124", "Actor.SCHEDULER"),
 			mcpAnchoredRef(mcpJava+"disruption/DisruptionScheduler.java:129-135", "Actor.SCHEDULER"),
 			mcpAnchoredRef(mcpJava+"disruption/DisruptionResource.java:93", "auditTrail.done();"),
 			"kates/src/main/resources/db/migration/V26__audit_actor.sql:1-8",
@@ -484,15 +484,15 @@ var mcpCaveatsRunsActivity = []mcpCaveat{
 			"appear.",
 		Refs: []string{
 			mcpJava + "disruption/DisruptionLauncher.java:114-144",
-			mcpJava + "disruption/DisruptionPersistence.java:16-37",
+			mcpJava + "disruption/DisruptionPersistence.java:16-36",
 			mcpJava + "disruption/DisruptionReportRepository.java:20-43",
-			mcpJava + "disruption/DisruptionOrphanReconciler.java:387-421",
+			mcpJava + "disruption/DisruptionOrphanReconciler.java:386-420",
 			mcpJava + "disruption/DisruptionTemplateResource.java:70-72",
 			mcpJava + "disruption/DisruptionScheduler.java:117-129",
 			mcpJava + "disruption/DisruptionReportEntity.java:39-47",
 			mcpAnchoredRef(mcpJava+"disruption/DisruptionAnalysisResource.java:118-203",
 				`@Path("/compound")`, `"results", outcome.results()`),
-			mcpAnchoredRef(mcpJava+"resilience/ResilienceResource.java:116-159",
+			mcpAnchoredRef(mcpJava+"resilience/ResilienceResource.java:117-160",
 				"private Response start(ResilienceTestRequest request", "objectMapper.writeValue(os, payload);",
 				`"Failed to execute resilience test"`),
 		},

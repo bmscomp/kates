@@ -96,11 +96,11 @@ var mcpCaveatsCore = []mcpCaveat{
 			"each run it fails, and of each run a restart left RUNNING, so such a run has no tasks. Neither " +
 			"/api/health nor a run says which of these the API is.",
 		Refs: []string{
-			"kates/src/main/resources/application.properties:336-350",
+			"kates/src/main/resources/application.properties:334-348",
 			mcpAnchoredRef(mcpJava+"engine/TestTimeoutReaper.java:49-51,67-76,170-173,201-214",
 				"TestResult.TaskStatus.STOPPING", "kates.engine.reaper-grace-ms", "\"-submission\"", "\"Timeout: still \""),
 			mcpJava + "engine/TestOrchestrator.java:151-249,291-294,468,1283-1347,1413-1422,1477-1509",
-			mcpJava + "persistence/EntityMapper.java:161-170",
+			mcpJava + "persistence/EntityMapper.java:162-171",
 			"kates/src/main/resources/db/migration/V24__run_planned_duration.sql:1-13",
 			mcpJava + "domain/TestRun.java:520-523",
 			mcpAnchoredRef(mcpJava+"api/HealthResource.java:57-82", "public Map<String, Object> health()"),
@@ -129,7 +129,7 @@ var mcpCaveatsCore = []mcpCaveat{
 			mcpAnchoredRef(mcpJava+"engine/TestOrchestrator.java:1807-1811,1902-1906",
 				"Only when asked", `"-integrity-0-group")`),
 			mcpAnchoredRef(mcpJava+"engine/NativeKafkaBackend.java:792", `task.getConsumerGroup() + "-integrity"`),
-			mcpAnchoredRef(mcpJava+"persistence/EntityMapper.java:56,85-86,146-148",
+			mcpAnchoredRef(mcpJava+"persistence/EntityMapper.java:57,86-87,147-149",
 				"entity.setRequestedSpecJson(toJson(run.getRequestedSpec()))", "fromJson(entity.getRequestedSpecJson()",
 				"if (run.getRequestedSpec() != null)"),
 			"kates/src/main/resources/db/migration/V23__requested_spec_fields.sql:1-6",
@@ -152,8 +152,8 @@ var mcpCaveatsCore = []mcpCaveat{
 			"FAIL. An older one read the version from the cluster description, which does not carry one, so the " +
 			"version was \"unknown\", the comparison failed, and every CVE was reported PATCHED with grade PASS.",
 		Refs: []string{
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1390-1496", "public Map<String, Object> cveCheck()"),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1594-1608", "private int compareVersions(String v1, String v2)"),
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1391-1497", "public Map<String, Object> cveCheck()"),
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1595-1609", "private int compareVersions(String v1, String v2)"),
 			mcpAnchoredRef(mcpJava+"service/ClusterTopologyService.java:371-383",
 				"public java.util.Optional<String> kafkaVersion()", `status.get("kafkaVersion")`),
 		},
@@ -166,9 +166,9 @@ var mcpCaveatsCore = []mcpCaveat{
 			"audits that compliance, baseline, drift and gate run internally do not (an older backend appended those " +
 			"too, so there it mostly reflects API traffic).",
 		Refs: []string{
-			mcpJava + "service/SecurityService.java:42,61-72",
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:796,859,921,986", "= runAudit();"),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1671-1711", "private void recordSnapshot("),
+			mcpJava + "service/SecurityService.java:43,62-73",
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:797,860,922,987", "= runAudit();"),
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1672-1712", "private void recordSnapshot("),
 		},
 	},
 	{
@@ -188,7 +188,7 @@ var mcpCaveatsCore = []mcpCaveat{
 		Refs: []string{
 			mcpJava + "trend/TrendResource.java:31-60",
 			mcpJava + "trend/TrendService.java:53-54,185-189",
-			mcpAnchoredRef(mcpJava+"service/TestRunRepository.java:377-397",
+			mcpAnchoredRef(mcpJava+"service/TestRunRepository.java:378-398",
 				"List<TestRun> findWithResults(", "WHERE r.testType = :type AND r.status = :status",
 				".map(EntityMapper::toDomain)"),
 		},
@@ -217,7 +217,7 @@ var mcpCaveatsCore = []mcpCaveat{
 			"measure out of its grade and lists it, with the reason, under unevaluated (with nothing measured the grade " +
 			"is \"-\"), so read a grade that has unevaluated checks as partial.",
 		Refs: []string{
-			mcpAnchoredRef("kates/src/main/resources/application.properties:336-341",
+			mcpAnchoredRef("kates/src/main/resources/application.properties:334-339",
 				"# Prometheus server (for disruption metrics capture)",
 				"kates.prometheus.url=http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090"),
 			mcpAnchoredRef("charts/kates/values.yaml:449-459",
@@ -239,7 +239,7 @@ var mcpCaveatsCore = []mcpCaveat{
 		Text: "On the default litmus-crd chaos provider the start time is taken before the ChaosEngine is created and " +
 			"the end is found by polling every 5 seconds, so fault start, end and duration are approximate by several seconds.",
 		Refs: []string{
-			mcpAnchoredRef("kates/src/main/resources/application.properties:274-275",
+			mcpAnchoredRef("kates/src/main/resources/application.properties:272-273",
 				"# Chaos coordination (noop | kubernetes | litmus-crd | hybrid)", "kates.chaos.provider=litmus-crd"),
 			mcpAnchoredRef(mcpJava+"chaos/LitmusChaosProvider.java:63,117",
 				"int resultPollIntervalMs = 5_000;", "Instant start = Instant.now();"),
@@ -279,7 +279,7 @@ var mcpCaveatsCore = []mcpCaveat{
 // Kates API runs, so they hold a run to both: an older API fails every run
 // mcpReaperOlderLimitMs after its creation, and a current one refuses a run
 // set to last longer than kates.engine.max-duration-ms, mcpReaperMaxDurationMs
-// as Kates ships it (application.properties:341).
+// as Kates ships it (application.properties:339).
 // TestMCPReaperLimitsMatchTheBackend holds the second to the backend.
 const (
 	mcpReaperOlderLimitMs  = 30 * 60 * 1000
