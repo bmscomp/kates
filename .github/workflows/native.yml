@@ -10,6 +10,11 @@ name: CI · Native image
 # This builds the real Dockerfile.native and smoke-tests the resulting binary.
 # It is slow (the compiler needs ~20 minutes and most of the runner's memory),
 # so it runs only when the backend actually changes, plus nightly.
+#
+# Both architectures the release publishes, each on its own native runner: the
+# compiler's backends differ, and Mandrel's arm64 one once crashed on code the
+# amd64 one compiled (a method past 1 MB, kafka-clients 4.2.2), which an
+# amd64-only job could not see before the release did.
 
 on:
   push:
@@ -41,8 +46,16 @@ concurrency:
 
 jobs:
   build-and-smoke-test:
-    name: Build & Smoke Test
-    runs-on: ubuntu-latest
+    name: Build & Smoke Test (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     # A native compile is 15-25 minutes on a 4-core runner; the timeout is a
     # backstop against a hung compiler burning an hour of runner time.
     timeout-minutes: 60
@@ -65,8 +78,8 @@ jobs:
           tags: kates:native-ci
           load: true
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=native-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=native-${{ matrix.arch }}
 
       - name: Smoke-test the native binary
         run: ./scripts/native-smoke-test.sh kates:native-ci
@@ -76,12 +89,14 @@ jobs:
       # something you notice months later on a slow node pull.
       - name: Report image size
         if: always()
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           size=$(docker image inspect kates:native-ci --format '{{.Size}}' 2>/dev/null || echo 0)
           layers=$(docker image inspect kates:native-ci --format '{{len .RootFS.Layers}}' 2>/dev/null || echo 0)
-          echo "native image size: ${size} bytes (${layers} layers)"
+          echo "native image size (${ARCH}): ${size} bytes (${layers} layers)"
           {
-            echo "### Native image"
+            echo "### Native image (${ARCH})"
             echo
             echo "| Size | Layers |"
             echo "|---:|---:|"
