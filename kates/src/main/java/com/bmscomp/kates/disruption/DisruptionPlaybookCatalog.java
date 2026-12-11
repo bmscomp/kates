@@ -6,9 +6,11 @@ import java.util.*;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import com.bmscomp.kates.chaos.DisruptionType;
 import com.bmscomp.kates.chaos.FaultSpec;
@@ -21,7 +23,10 @@ import com.bmscomp.kates.chaos.FaultSpec;
 public class DisruptionPlaybookCatalog {
 
     private static final Logger LOG = Logger.getLogger(DisruptionPlaybookCatalog.class);
-    private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
+    // A misspelled key in a bundled playbook fails its load, as it did with Jackson 2.
+    private static final ObjectMapper YAML = YAMLMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     private static final String[] PLAYBOOK_NAMES = {
         "az-failure", "split-brain", "storage-pressure",
@@ -42,7 +47,7 @@ public class DisruptionPlaybookCatalog {
                 PlaybookEntry entry = YAML.readValue(is, PlaybookEntry.class);
                 catalog.put(entry.name, entry);
                 LOG.info("Loaded playbook: " + entry.name + " (" + entry.category + ")");
-            } catch (IOException e) {
+            } catch (JacksonException | IOException e) {
                 LOG.warn("Failed to load playbook: " + path, e);
             }
         }

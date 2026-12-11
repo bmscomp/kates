@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.Duration;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Pins the JSON keys the CLI reads from an integrity result
@@ -22,8 +24,11 @@ import org.junit.jupiter.api.Test;
 class IntegrityResultJsonTest {
 
     // The Quarkus-managed mapper registers every module on the classpath,
-    // JavaTimeModule included, and has no customizer in this project.
-    private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+    // writes Durations as seconds, and has no customizer in this project.
+    private final ObjectMapper mapper = JsonMapper.builder()
+            .findAndAddModules()
+            .enable(DateTimeFeature.WRITE_DURATIONS_AS_TIMESTAMPS)
+            .build();
 
     /** Every key the CLI's IntegrityResult struct declares. */
     private static final List<String> CLI_KEYS = List.of(
@@ -91,7 +96,7 @@ class IntegrityResultJsonTest {
         assertEquals(800.0, json.get("consumerRtoMs").asDouble(), 1e-9);
         assertEquals(1500.0, json.get("maxRtoMs").asDouble(), 1e-9);
         assertEquals(250.0, json.get("rpoMs").asDouble(), 1e-9);
-        assertEquals("PASS", json.get("verdict").asText());
+        assertEquals("PASS", json.get("verdict").asString());
     }
 
     @Test
@@ -101,7 +106,7 @@ class IntegrityResultJsonTest {
         // -1 is "not measured": the CLI must not pass a maxRpoMs gate on it.
         assertEquals(-1.0, json.get("rpoMs").asDouble(), 1e-9);
         assertTrue(json.get("rpo").isNull());
-        assertEquals("DATA_LOSS", json.get("verdict").asText());
+        assertEquals("DATA_LOSS", json.get("verdict").asString());
     }
 
     @Test

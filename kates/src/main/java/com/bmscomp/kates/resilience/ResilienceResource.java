@@ -12,11 +12,12 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.api.ApiError;
 import com.bmscomp.kates.audit.Audited;
@@ -400,10 +401,15 @@ public class ResilienceResource {
                     .build();
         }
         // Read by the mapper that reads POST /api/resilience's body, so the
-        // same fields count. One that isn't a test request throws an
-        // IllegalArgumentException, which GlobalExceptionMapper answers 400.
-        request.setTestRequest(
-                objectMapper.convertValue(testRequest, com.bmscomp.kates.domain.CreateTestRequest.class));
+        // same fields count. One that isn't a test request is an
+        // IllegalArgumentException, which GlobalExceptionMapper answers 400
+        // (Jackson 2 threw one; Jackson 3 throws its own exception).
+        try {
+            request.setTestRequest(
+                    objectMapper.convertValue(testRequest, com.bmscomp.kates.domain.CreateTestRequest.class));
+        } catch (JacksonException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
         Optional<Response> refused = refused(request.getTestRequest());
         if (refused.isPresent()) {
             return refused.get();

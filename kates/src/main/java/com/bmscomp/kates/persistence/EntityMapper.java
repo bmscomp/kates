@@ -9,13 +9,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
+import com.bmscomp.kates.config.Jackson2Reading;
 import com.bmscomp.kates.domain.IntegrityResult;
 import com.bmscomp.kates.domain.SlaDefinition;
 import com.bmscomp.kates.domain.TestResult;
@@ -29,18 +30,18 @@ import com.bmscomp.kates.domain.TestSpec;
 public final class EntityMapper {
 
     private static final Logger LOG = Logger.getLogger(EntityMapper.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Jackson2Reading.mapper();
 
     /**
      * Writes and reads a task's integrity result. Its RTO and RPO are
-     * {@code Duration}s, which {@link #JSON} cannot write, and what it writes
-     * holds keys the record has no component for ({@code maxRtoMs},
-     * {@code verdict} and the other values the CLI reads), which reading it
-     * back skips.
+     * {@code Duration}s, written as seconds like the rows already stored, and
+     * what it writes holds keys the record has no component for
+     * ({@code maxRtoMs}, {@code verdict} and the other values the CLI reads),
+     * which reading it back skips.
      */
-    private static final ObjectMapper INTEGRITY_JSON = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final ObjectMapper INTEGRITY_JSON = Jackson2Reading.apply(JsonMapper.builder())
+            .enable(DateTimeFeature.WRITE_DURATIONS_AS_TIMESTAMPS)
+            .build();
 
     private EntityMapper() {}
 
@@ -254,7 +255,7 @@ public final class EntityMapper {
         if (obj == null) return null;
         try {
             return mapper.writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOG.warn("Failed to serialize to JSON", e);
             return null;
         }
@@ -268,7 +269,7 @@ public final class EntityMapper {
         if (json == null || json.isBlank()) return null;
         try {
             return mapper.readValue(json, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOG.warn("Failed to deserialize JSON", e);
             return null;
         }
@@ -278,7 +279,7 @@ public final class EntityMapper {
         if (json == null || json.isBlank()) return null;
         try {
             return JSON.readValue(json, typeRef);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOG.warn("Failed to deserialize JSON", e);
             return null;
         }

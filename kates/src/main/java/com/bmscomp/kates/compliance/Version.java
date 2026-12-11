@@ -1,6 +1,5 @@
 package com.bmscomp.kates.compliance;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -8,11 +7,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  * A dotted version, compared part by part, where a missing part counts as 0:
@@ -76,14 +75,14 @@ public record Version(List<Integer> parts) implements Comparable<Version> {
         }
 
         @Override
-        public Version deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public Version deserialize(JsonParser p, DeserializationContext ctxt) {
             if (p.currentToken().isNumeric()) {
-                throw new Refusal(p, "quote the version (\"" + p.getText() + "\"): unquoted, it is a number");
+                throw new Refusal(p, "quote the version (\"" + p.getString() + "\"): unquoted, it is a number");
             }
             if (p.currentToken() != JsonToken.VALUE_STRING) {
                 throw new Refusal(p, "expected a version such as \"4.2.0\"");
             }
-            return of(DECLARED.matcher(p.getText()))
+            return of(DECLARED.matcher(p.getString()))
                     .orElseThrow(() -> new Refusal(p, "expected a version such as \"4.2.0\""));
         }
     }

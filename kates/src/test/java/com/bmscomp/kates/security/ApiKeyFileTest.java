@@ -51,6 +51,19 @@ class ApiKeyFileTest {
     }
 
     @Test
+    void anEmptyDisabledIsNotDisabled() throws Exception {
+        var entries = ApiKeyFile.parse(entry("""
+                id: abcd1234
+                name: temp
+                type: human
+                scopes: [read]
+                disabled:
+                sha256: %s
+                """.formatted(HASH)));
+        assertFalse(entries.get("abcd1234").disabled());
+    }
+
+    @Test
     void anAgentMayOnlyRead() {
         String message = problems(entry("""
                 id: abcd1234

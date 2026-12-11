@@ -13,9 +13,10 @@ import java.util.Map;
 import java.util.Set;
 import jakarta.ws.rs.WebApplicationException;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.domain.TestResult.TaskStatus;
 import com.bmscomp.kates.trogdor.TrogdorClient;
@@ -96,7 +97,7 @@ class TrogdorBackendTest {
         assertTrue(spec.getConsumerConf().isEmpty());
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
 
     private static JsonNode fixture(String name) throws IOException {
         try (InputStream in = TrogdorBackendTest.class.getResourceAsStream("/trogdor/" + name)) {
@@ -259,9 +260,9 @@ class TrogdorBackendTest {
         for (String name : List.of("produce-spec.json", "consume-spec.json", "round-trip-spec.json")) {
             JsonNode spec = fixture(name);
             Set<String> sent = new HashSet<>();
-            spec.fieldNames().forEachRemaining(sent::add);
+            spec.propertyNames().iterator().forEachRemaining(sent::add);
             Set<String> unknown = new HashSet<>(sent);
-            unknown.removeAll(TROGDOR_PROPERTIES.get(spec.path("class").asText()));
+            unknown.removeAll(TROGDOR_PROPERTIES.get(spec.path("class").asString()));
             assertEquals(Set.of(), unknown, name);
         }
     }

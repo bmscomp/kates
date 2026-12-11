@@ -2,8 +2,8 @@ package com.bmscomp.kates.chaos;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class ProbeSpecTest {
 
@@ -62,7 +62,7 @@ class ProbeSpecTest {
     void jsonGetsTheBuilderDefaults() throws Exception {
         // Read through the canonical constructor, type, mode and comparator
         // were null and both intervals 0.
-        ProbeSpec posted = new ObjectMapper().readValue("{\"name\":\"isr\",\"command\":\"echo ok\"}", ProbeSpec.class);
+        ProbeSpec posted = new JsonMapper().readValue("{\"name\":\"isr\",\"command\":\"echo ok\"}", ProbeSpec.class);
 
         assertEquals(ProbeSpec.builder("isr").command("echo ok").build(), posted);
     }

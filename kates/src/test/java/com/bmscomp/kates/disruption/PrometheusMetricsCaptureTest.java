@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The queries behind a disruption plan's throughput and latency checks, run
@@ -59,7 +59,7 @@ class PrometheusMetricsCaptureTest {
         capture.prometheusUrl = "http://127.0.0.1:" + server.getAddress().getPort();
         capture.kafkaNamespace = "kafka";
         capture.kafkaCluster = "krafter";
-        capture.objectMapper = new ObjectMapper();
+        capture.objectMapper = new JsonMapper();
     }
 
     @AfterEach

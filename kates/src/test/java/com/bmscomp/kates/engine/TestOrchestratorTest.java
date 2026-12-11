@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.config.TestTypeDefaults;
 import com.bmscomp.kates.domain.CreateTestRequest;
@@ -1044,17 +1045,17 @@ class TestOrchestratorTest {
         @org.junit.jupiter.api.TestFactory
         java.util.stream.Stream<org.junit.jupiter.api.DynamicTest> theCasesDraftScenarioSharesHoldHere()
                 throws Exception {
-            var json = new com.fasterxml.jackson.databind.ObjectMapper();
+            var json = new JsonMapper();
             var root = json.readTree(getClass().getResourceAsStream("/spec-applicability.json"));
             return java.util.stream.StreamSupport.stream(root.get("cases").spliterator(), false)
                     .map(c -> org.junit.jupiter.api.DynamicTest.dynamicTest(
-                            c.get("name").asText(), () -> {
-                                TestType type = TestType.valueOf(c.get("type").asText());
+                            c.get("name").asString(), () -> {
+                                TestType type = TestType.valueOf(c.get("type").asString());
                                 String backend =
-                                        c.has("backend") ? c.get("backend").asText() : "native";
+                                        c.has("backend") ? c.get("backend").asString() : "native";
                                 TestSpec spec = json.treeToValue(c.get("spec"), TestSpec.class);
                                 Set<String> refused = new java.util.HashSet<>();
-                                c.get("refused").forEach(n -> refused.add(n.asText()));
+                                c.get("refused").forEach(n -> refused.add(n.asString()));
 
                                 assertEquals(refused, check(type, backend, spec).keySet());
                             }));
@@ -1182,8 +1183,7 @@ class TestOrchestratorTest {
     @Nested
     class ServedAndStoredSpecsAreValidInput {
 
-        private final com.fasterxml.jackson.databind.ObjectMapper json =
-                new com.fasterxml.jackson.databind.ObjectMapper();
+        private final tools.jackson.databind.ObjectMapper json = new JsonMapper();
 
         @ParameterizedTest
         @EnumSource(TestType.class)

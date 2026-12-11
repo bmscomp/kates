@@ -196,7 +196,7 @@ class KafkaReferenceReaderTest {
                 .getError();
 
         assertEquals(400, error.getStatus());
-        assertTrue(error.getMessage().contains("Duplicate field 'count'"), error.getMessage());
+        assertTrue(error.getMessage().contains("Duplicate Object property \"count\""), error.getMessage());
     }
 
     /** A quantity's number is matched as written: as digits, 1e999999999 would take a gigabyte. */

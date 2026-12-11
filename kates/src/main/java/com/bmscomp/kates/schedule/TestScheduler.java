@@ -9,10 +9,11 @@ import jakarta.inject.Inject;
 import com.cronutils.model.CronType;
 import com.cronutils.model.definition.CronDefinitionBuilder;
 import com.cronutils.parser.CronParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.scheduler.Scheduled;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.ObjectMapper;
 
+import com.bmscomp.kates.config.Jackson2Reading;
 import com.bmscomp.kates.domain.CreateTestRequest;
 import com.bmscomp.kates.domain.TestRun;
 import com.bmscomp.kates.engine.InvalidTestSpecException;
@@ -30,7 +31,7 @@ import com.bmscomp.kates.util.Result;
 public class TestScheduler {
 
     private static final Logger LOG = Logger.getLogger(TestScheduler.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Jackson2Reading.mapper();
 
     @Inject
     ScheduledTestRunRepository repository;

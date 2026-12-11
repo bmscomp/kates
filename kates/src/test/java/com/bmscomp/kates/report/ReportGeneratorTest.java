@@ -5,10 +5,11 @@ import static org.mockito.Mockito.mock;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.domain.SlaDefinition;
 import com.bmscomp.kates.domain.SlaVerdict;
@@ -211,11 +212,11 @@ class ReportGeneratorTest {
     void violationCarriesAReasonOnlyWhenItHasOne() {
         // The CLI prints the reason in place of the -1; an ordinary violation
         // keeps the four keys it has always had.
-        ObjectMapper json = new ObjectMapper();
+        ObjectMapper json = new JsonMapper();
 
         JsonNode notMeasured =
                 json.valueToTree(SlaViolation.notMeasured("p99LatencyMs", 50.0, SlaViolation.Severity.CRITICAL));
-        assertEquals("not measured", notMeasured.get("reason").asText());
+        assertEquals("not measured", notMeasured.get("reason").asString());
         assertEquals(-1.0, notMeasured.get("actual").asDouble());
 
         JsonNode breach = json.valueToTree(SlaViolation.critical("p99LatencyMs", 50.0, 75.0));

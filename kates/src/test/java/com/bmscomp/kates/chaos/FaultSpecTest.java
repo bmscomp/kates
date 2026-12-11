@@ -8,12 +8,15 @@ import java.net.URLClassLoader;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.config.PropertiesConfigSource;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.spi.ConfigProviderResolver;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+
+import com.bmscomp.kates.config.Jackson2Reading;
 
 class FaultSpecTest {
 
@@ -61,7 +64,7 @@ class FaultSpecTest {
             assertEquals("streaming", FaultSpec.builder("x").build().targetNamespace());
             assertEquals(
                     "streaming",
-                    new ObjectMapper()
+                    new JsonMapper()
                             .readValue("{\"experimentName\":\"x\"}", FaultSpec.class)
                             .targetNamespace());
             assertEquals(
@@ -228,7 +231,7 @@ class FaultSpecTest {
         assertTrue(copy.probes().isEmpty());
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Jackson2Reading.mapper();
 
     @Test
     void jsonGetsTheBuilderDefaults() throws Exception {

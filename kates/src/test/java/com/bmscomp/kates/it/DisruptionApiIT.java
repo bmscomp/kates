@@ -20,13 +20,13 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.disruption.DisruptionReport;
 import com.bmscomp.kates.disruption.DisruptionReportEntity;
@@ -83,7 +83,7 @@ class DisruptionApiIT {
                 .body("summary.passedSteps", is(2))
                 .body("summary.slaViolated", is(false))
                 // Durations survive the store-and-reparse round trip at all —
-                // the failure mode when Jackson's JavaTimeModule is not wired
+                // the failure mode when Jackson has no java.time support
                 // is a serialisation error, not a wrong value.
                 .body("summary.worstRecovery", notNullValue())
                 .body("slaVerdict.grade", equalTo("A"))

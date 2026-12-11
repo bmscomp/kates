@@ -9,13 +9,14 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.scheduler.Scheduled;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.ObjectMapper;
 
+import com.bmscomp.kates.config.Jackson2Reading;
 import com.bmscomp.kates.domain.events.TestEvent;
 import com.bmscomp.kates.persistence.OutboxEventEntity;
 
@@ -45,7 +46,7 @@ import com.bmscomp.kates.persistence.OutboxEventEntity;
 public class OutboxPoller {
 
     private static final Logger LOG = Logger.getLogger(OutboxPoller.class);
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = Jackson2Reading.mapper();
 
     @Inject
     EntityManager em;

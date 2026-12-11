@@ -9,8 +9,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.fabric8.kubernetes.api.model.ObjectMeta;
 import io.fabric8.kubernetes.api.model.networking.v1.NetworkPolicy;
 import io.fabric8.kubernetes.client.KubernetesClient;
@@ -18,6 +16,7 @@ import io.quarkus.runtime.StartupEvent;
 import io.quarkus.scheduler.Scheduled;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.chaos.FaultMarks;
 import com.bmscomp.kates.chaos.KubernetesChaosProvider;
@@ -405,7 +404,7 @@ public class DisruptionOrphanReconciler {
         return marked;
     }
 
-    private DisruptionReportEntity interrupted(DisruptionReportEntity entity) throws JsonProcessingException {
+    private DisruptionReportEntity interrupted(DisruptionReportEntity entity) {
         DisruptionReport report = DisruptionPersistence.readReport(entity, objectMapper);
         if (report == null) {
             report = new DisruptionReport();

@@ -9,10 +9,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.ws.rs.WebApplicationException;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.JsonNode;
 
 import com.bmscomp.kates.domain.TestResult.TaskStatus;
 import com.bmscomp.kates.trogdor.TrogdorClient;
@@ -243,8 +243,8 @@ public class TrogdorBackend implements BenchmarkBackend {
 
         // A task's error is on its state, never in the worker's status. The
         // coordinator sets it when a worker aborts or the task cannot start.
-        String error = taskState.path("error").asText("");
-        String state = taskState.path("state").asText("");
+        String error = taskState.path("error").asString("");
+        String state = taskState.path("state").asString("");
         TaskStatus status =
                 switch (state) {
                     case "PENDING" -> TaskStatus.PENDING;
@@ -261,7 +261,7 @@ public class TrogdorBackend implements BenchmarkBackend {
 
         JsonNode worker = taskState.path("status");
         long records =
-                switch (taskState.path("spec").path("class").asText("")) {
+                switch (taskState.path("spec").path("class").asString("")) {
                     case ProduceBenchSpec.CLASS_NAME -> {
                         builder.avgLatencyMs(worker.path("averageLatencyMs").asDouble(0))
                                 .p50LatencyMs(worker.path("p50LatencyMs").asDouble(0))

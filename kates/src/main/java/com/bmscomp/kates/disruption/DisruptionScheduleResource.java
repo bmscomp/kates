@@ -21,12 +21,12 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.api.ApiError;
 import com.bmscomp.kates.audit.Audited;
@@ -121,7 +121,7 @@ public class DisruptionScheduleResource {
         if (request.plan != null) {
             try {
                 entity.setPlanJson(objectMapper.writeValueAsString(request.plan));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 return Response.status(400)
                         .entity(ApiError.of(400, "Bad Request", "Invalid plan: " + e.getMessage()))
                         .build();
@@ -166,7 +166,7 @@ public class DisruptionScheduleResource {
         if (request.plan != null) {
             try {
                 entity.setPlanJson(objectMapper.writeValueAsString(request.plan));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 return Response.status(400)
                         .entity(ApiError.of(400, "Bad Request", "Invalid plan"))
                         .build();

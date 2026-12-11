@@ -6,10 +6,10 @@ import java.time.Duration;
 import java.util.List;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.chaos.ProbeResult;
 import com.bmscomp.kates.domain.TestRun;
@@ -90,18 +90,18 @@ class ResilienceReportJsonTest {
             JsonNode results = json.get(phase);
             assertTrue(results != null && results.isArray() && !results.isEmpty(), phase + " is " + results);
             for (JsonNode result : results) {
-                assertTrue(result.get("name").isTextual(), phase + ": " + result);
+                assertTrue(result.get("name").isString(), phase + ": " + result);
                 assertTrue(result.get("passed").isBoolean(), phase + ": " + result);
-                assertTrue(result.get("output").isTextual(), phase + ": " + result);
+                assertTrue(result.get("output").isString(), phase + ": " + result);
             }
         }
         assertFalse(json.at("/duringChaosProbes/1/passed").asBoolean());
-        assertEquals("61", json.at("/duringChaosProbes/1/output").asText());
+        assertEquals("61", json.at("/duringChaosProbes/1/output").asString());
     }
 
     @Test
     void theTestRunsIdIsUnderPerformanceReportRun() throws Exception {
-        assertEquals("run-1", wire(completed()).at("/performanceReport/run/id").asText());
+        assertEquals("run-1", wire(completed()).at("/performanceReport/run/id").asString());
     }
 
     /**
@@ -117,8 +117,8 @@ class ResilienceReportJsonTest {
 
         JsonNode json = wire(report);
 
-        assertTrue(json.get("testRunId").isTextual(), "testRunId is " + json.get("testRunId"));
-        assertEquals("run-1", json.get("testRunId").asText());
+        assertTrue(json.get("testRunId").isString(), "testRunId is " + json.get("testRunId"));
+        assertEquals("run-1", json.get("testRunId").asString());
         assertFalse(json.has("performanceReport"), "performanceReport in " + json);
     }
 
@@ -134,7 +134,7 @@ class ResilienceReportJsonTest {
 
         JsonNode json = wire(report);
 
-        assertEquals("ERROR", json.get("status").asText());
+        assertEquals("ERROR", json.get("status").asString());
         for (String key : List.of(
                 "recoveryTime",
                 "unrecoveredAfter",

@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.engine.KatesExecutor;
 
@@ -38,7 +38,7 @@ class DisruptionLauncherDrainTest {
         launcher.orchestrator = mock(DisruptionOrchestrator.class);
         launcher.safetyGuard = mock(DisruptionSafetyGuard.class);
         launcher.repository = mock(DisruptionReportRepository.class);
-        launcher.objectMapper = new ObjectMapper();
+        launcher.objectMapper = new JsonMapper();
         launcher.executor = mock(KatesExecutor.class);
         ExecutorService handOff = mock(ExecutorService.class);
         doAnswer(call -> handedOff.add(call.getArgument(0))).when(handOff).execute(any());
