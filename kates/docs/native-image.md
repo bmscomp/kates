@@ -77,7 +77,7 @@ dies with an opaque OOM kill that reads like a compiler crash.
 
 Two build settings are load-bearing and set in `Dockerfile.native`:
 
-- `-Dquarkus.native.native-image-xmx=8g` — memory for the compiler. It must go
+- `-Dquarkus.native.native-image-xmx=10g` — memory for the compiler. It must go
   through this property, **not** `additional-build-args`: that key already
   carries the `--initialize-at-run-time` list from `application.properties`, and
   passing it on the command line replaces the whole value rather than appending

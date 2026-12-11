@@ -30,6 +30,7 @@ RUN --mount=type=cache,target=/root/.m2 \
   chmod +x mvnw && ./mvnw dependency:go-offline -B 2>/dev/null || true
 
 COPY kates/src src
+# 10g: with 8g, the Quarkus 4 build ran out of heap on the 4-core, 16 GB arm64 runner.
 # Memory for the COMPILER goes through quarkus.native.native-image-xmx, not
 # additional-build-args. Passing -J-Xmx8g through the latter looked equivalent
 # but silently REPLACED the whole additional-build-args value configured in
@@ -48,7 +49,7 @@ RUN --mount=type=cache,target=/root/.m2 \
   MARCH_ARG=""; \
   if [ "$(uname -m)" = "x86_64" ]; then MARCH_ARG="-Dquarkus.native.march=compatibility"; fi; \
   ./mvnw package -Dnative -DskipTests -B \
-  -Dquarkus.native.native-image-xmx=8g \
+  -Dquarkus.native.native-image-xmx=10g \
   ${MARCH_ARG} \
   && mv target/*-runner target/kates-native
 
