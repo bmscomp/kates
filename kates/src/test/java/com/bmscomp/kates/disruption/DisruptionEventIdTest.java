@@ -13,8 +13,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.chaos.ChaosCoordinator;
 import com.bmscomp.kates.chaos.ChaosOutcome;
@@ -64,7 +64,7 @@ class DisruptionEventIdTest {
         launcher.safetyGuard = guard;
         launcher.concurrencyGuard = concurrency;
         launcher.repository = mock(DisruptionReportRepository.class);
-        launcher.objectMapper = new ObjectMapper();
+        launcher.objectMapper = new JsonMapper();
         launcher.executor = mock(KatesExecutor.class);
         List<Runnable> handedOff = new CopyOnWriteArrayList<>();
         ExecutorService handOff = mock(ExecutorService.class);

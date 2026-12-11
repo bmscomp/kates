@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
 import io.fabric8.kubernetes.api.model.Quantity;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The Kafka platform a team means to run, as a conformity.kates.io/v1alpha1

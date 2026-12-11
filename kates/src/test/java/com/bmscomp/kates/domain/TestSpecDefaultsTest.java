@@ -7,8 +7,8 @@ import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class TestSpecDefaultsTest {
 
@@ -166,14 +166,14 @@ class TestSpecDefaultsTest {
                             ? (f.getName().equals("acks") ? "1" : f.getName().equals("compressionType") ? "zstd" : "x")
                             : t == Boolean.class ? Boolean.FALSE : t == Long.class ? 5_000L : 7);
         }
-        TestSpec spec = new ObjectMapper().convertValue(all, TestSpec.class);
+        TestSpec spec = new JsonMapper().convertValue(all, TestSpec.class);
 
         assertEquals(all.keySet(), spec.explicitFields().keySet());
     }
 
     @Test
     void aJsonNullLeavesAFieldUnset() throws Exception {
-        TestSpec spec = new ObjectMapper()
+        TestSpec spec = new JsonMapper()
                 .readValue(
                         "{\"enableCrc\":null,\"enableIdempotence\":null,\"enableTransactions\":null}", TestSpec.class);
 
@@ -187,6 +187,9 @@ class TestSpecDefaultsTest {
         spec.setNumRecords(1000);
         spec.setEnableIdempotence(false);
 
-        assertEquals("{\"numRecords\":1000,\"enableIdempotence\":false}", new ObjectMapper().writeValueAsString(spec));
+        JsonMapper json = new JsonMapper();
+        assertEquals(
+                json.readTree("{\"numRecords\":1000,\"enableIdempotence\":false}"),
+                json.readTree(json.writeValueAsString(spec)));
     }
 }

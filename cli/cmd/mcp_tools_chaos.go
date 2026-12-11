@@ -29,7 +29,7 @@ import (
 // posted to the backend names them. In preview_disruption the plan and step
 // names, and the targetLabel, targetNamespace and experimentName values
 // outsideAgentLimits quotes, come from one of the six playbooks built into
-// the backend (DisruptionPlaybookCatalog.java:26-50) or from the caller's own
+// the backend (DisruptionPlaybookCatalog.java:31-55) or from the caller's own
 // arguments, checked against name patterns; they are identifiers, cleaned
 // with mcpSanitizeLine to one line of printable text, not prose.
 func registerMCPChaosTools(s *mcp.Server, deps *mcpDeps) {
@@ -150,7 +150,7 @@ var mcpCaveatsChaos = []mcpCaveat{
 			mcpAnchoredRef(mcpJava+"chaos/LitmusChaosProvider.java:42-60,96-98,284",
 				"ON_KUBERNETES_API = EnumSet.of(", "DisruptionType.POD_DELETE,", "DisruptionType.NETWORK_PARTITION);",
 				"return kubernetes.triggerFault(spec, onInject);", `engineSpec.chaosServiceAccount = "litmus-admin";`),
-			mcpAnchoredRef("kates/src/main/resources/application.properties:274-275",
+			mcpAnchoredRef("kates/src/main/resources/application.properties:272-273",
 				"# Chaos coordination (noop | kubernetes | litmus-crd | hybrid)", "kates.chaos.provider=litmus-crd"),
 		},
 	},
@@ -210,7 +210,7 @@ var mcpCaveatsChaos = []mcpCaveat{
 			mcpAnchoredRef(mcpJava+"chaos/ChaosCoordinator.java:34-75",
 				`name = "kates.chaos.provider"`, "matches no chaos provider"),
 			mcpJava + "chaos/NoOpChaosProvider.java:27-32",
-			mcpAnchoredRef("kates/src/main/resources/application.properties:274-275",
+			mcpAnchoredRef("kates/src/main/resources/application.properties:272-273",
 				"# Chaos coordination (noop | kubernetes | litmus-crd | hybrid)", "kates.chaos.provider=litmus-crd"),
 		},
 	},
@@ -316,9 +316,9 @@ var mcpCaveatsChaos = []mcpCaveat{
 			"starts while another runs a plan marks that plan's report too, until the plan ends and stores its " +
 			"outcome.",
 		Refs: []string{
-			mcpJava + "disruption/DisruptionOrphanReconciler.java:71-75,80-109,116-168,387-421",
+			mcpJava + "disruption/DisruptionOrphanReconciler.java:70-74,79-108,115-167,386-420",
 			mcpJava + "disruption/DisruptionReportRepository.java:35-60,93-102",
-			mcpJava + "disruption/DisruptionPersistence.java:26-37",
+			mcpJava + "disruption/DisruptionPersistence.java:26-36",
 			mcpJava + "disruption/DisruptionLauncher.java:114-121,129-144",
 			mcpJava + "disruption/DisruptionResource.java:148-154,166-173",
 		},
@@ -497,7 +497,7 @@ const (
 )
 
 // mcpPlaybookNameRE is what a playbook name may be. The backend's names are
-// lowercase words joined by dashes (DisruptionPlaybookCatalog.java:26-29);
+// lowercase words joined by dashes (DisruptionPlaybookCatalog.java:31-34);
 // the pattern is a little wider, and never lets a name be "." or "..", or
 // carry a slash, a space or a query.
 var mcpPlaybookNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)

@@ -19,14 +19,14 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.common.annotation.Blocking;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.audit.Actors;
 import com.bmscomp.kates.audit.Audited;
@@ -174,7 +174,7 @@ public class ComplianceResource {
         answer.put("reportSha256", ComplianceCheckRepository.reportSha256(entity));
         try {
             answer.put("report", objectMapper.readTree(entity.getReportJson()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("stored compliance report " + id + " is not JSON", e);
         }
         return Response.ok(answer).build();

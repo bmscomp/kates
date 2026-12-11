@@ -7,11 +7,13 @@ import java.util.Optional;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.domain.IntegrityResult;
 import com.bmscomp.kates.domain.IntegrityResultFixtures;
@@ -25,7 +27,7 @@ import com.bmscomp.kates.persistence.OutboxEventEntity;
 @QuarkusTest
 class TestRunRepositoryTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
 
     @Inject
     TestRunRepository repository;
@@ -147,7 +149,7 @@ class TestRunRepositoryTest {
                 .map(e -> {
                     try {
                         return MAPPER.readValue(e.getPayload(), TestEvent.class);
-                    } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                    } catch (JacksonException ex) {
                         throw new IllegalStateException(ex);
                     }
                 })

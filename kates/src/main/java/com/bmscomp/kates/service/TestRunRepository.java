@@ -8,6 +8,8 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
+import tools.jackson.databind.json.JsonMapper;
+
 import com.bmscomp.kates.domain.TestRun;
 import com.bmscomp.kates.domain.TestType;
 import com.bmscomp.kates.persistence.EntityMapper;
@@ -28,8 +30,7 @@ public class TestRunRepository {
      * every save — each one builds and warms its own serializer cache, so the
      * write path paid that cost per persisted run instead of once per process.
      */
-    private static final com.fasterxml.jackson.databind.ObjectMapper OUTBOX_MAPPER =
-            new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper OUTBOX_MAPPER = new JsonMapper();
 
     /**
      * Saves a run only if its persisted status is still {@code expectedCurrent}

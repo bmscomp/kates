@@ -14,8 +14,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.audit.Actor;
 
@@ -38,7 +38,7 @@ public class ComplianceCheckRepository {
         String json;
         try {
             json = objectMapper.writeValueAsString(report);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("cannot serialize the compliance report", e);
         }
         ComplianceCheckEntity entity = new ComplianceCheckEntity(

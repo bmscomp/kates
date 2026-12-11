@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClientBuilder;
-import io.fabric8.kubernetes.client.vertx.VertxHttpClientFactory;
+import io.fabric8.kubernetes.client.vertx5.Vertx5HttpClientFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
@@ -33,7 +33,7 @@ class ComplianceLiveTest {
         KafkaReference reference = new KafkaReferenceReader()
                 .read(json(Files.readString(Path.of("..", "cli", "examples", "conformity", "kind-ci.yaml"))));
         try (KubernetesClient client = new KubernetesClientBuilder()
-                .withHttpClientFactory(new VertxHttpClientFactory())
+                .withHttpClientFactory(new Vertx5HttpClientFactory())
                 .build()) {
 
             ComplianceReport report = new ComplianceCheck(client, null, "kafka", "krafter").check(reference);

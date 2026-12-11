@@ -69,7 +69,7 @@ var mcpSecuritySections = []string{
 }
 
 // mcpComplianceFramework names a framework as the tool takes it and as the
-// backend keys it (SecurityService.java:803-805).
+// backend keys it (SecurityService.java:804-806).
 type mcpComplianceFrameworkName struct{ key, name string }
 
 var mcpComplianceFrameworks = []mcpComplianceFrameworkName{
@@ -929,7 +929,7 @@ var mcpCaveatsSecurity = mcpJoinCaveats([]mcpCaveat{
 		Refs: []string{
 			mcpAnchoredRef(mcpJava+"service/SecurityKafkaHelpers.java:36-65",
 				"fetchBrokerConfig(AdminClient client, int brokerId)", "fetchAcls(AdminClient client)"),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:91-100,1062-1068,1300-1304,1533-1541",
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:92-101,1063-1069,1301-1305,1534-1542",
 				"helpers.fetchBrokerConfig(client, brokerId)", "helpers.fetchBrokerConfig(client, bId)"),
 			mcpJava + "service/SecurityPentestService.java:46-51",
 		},
@@ -944,8 +944,8 @@ var mcpCaveatsSecurity = mcpJoinCaveats([]mcpCaveat{
 			"pass, and no certificate is opened: expiry, issuer and chain are never read, only whether a keystore and " +
 			"a truststore location are set.",
 		Refs: []string{
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1056-1165", "public Map<String, Object> tlsInspect()"),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1293-1387", "public Map<String, Object> certificateCheck()"),
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1057-1166", "public Map<String, Object> tlsInspect()"),
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1294-1388", "public Map<String, Object> certificateCheck()"),
 		},
 	},
 	{
@@ -972,9 +972,9 @@ var mcpCaveatsSecurity = mcpJoinCaveats([]mcpCaveat{
 		Refs: []string{
 			mcpAnchoredRef(mcpJava+"service/SecurityKafkaHelpers.java:74-156",
 				"listener.security.protocol.map", "static boolean saslRequired(", "static String saslMechanisms("),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:102-135,335-351,368-404,696-706",
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:103-136,336-352,369-405,697-707",
 				`"SASL Authentication"`, `"SASL Mechanism Strength"`, `"SSL Keystore Configured"`, `"Listener Protocol Map"`),
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1056-1165,1293-1317",
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:1057-1166,1294-1318",
 				"public Map<String, Object> tlsInspect()", "public Map<String, Object> certificateCheck()"),
 			mcpAnchoredRef(mcpJava+"service/SecurityPentestService.java:127-138,156-168",
 				`"metadata-leak"`, `"unencrypted"`),
@@ -990,7 +990,7 @@ var mcpCaveatsSecurity = mcpJoinCaveats([]mcpCaveat{
 			"has but the fresh audit lacks is not listed. Without a saved baseline there is no drift to report, and " +
 			"this server cannot save one: the baseline is a POST, which its transport refuses.",
 		Refs: []string{
-			mcpAnchoredRef(mcpJava+"service/SecurityService.java:915-982,1017-1024",
+			mcpAnchoredRef(mcpJava+"service/SecurityService.java:916-983,1018-1025",
 				"public Map<String, Object> securityDrift()", "private int statusRank(String status)"),
 			mcpJava + "api/SecurityResource.java:134-148",
 			"cli/cmd/mcp_guard.go:1110-1145",
@@ -1003,7 +1003,7 @@ var mcpCaveatsSecurity = mcpJoinCaveats([]mcpCaveat{
 			"CIS ids are the ones the checks carry, SOC2 and PCI-DSS controls are assigned by check category alone " +
 			"(auth, authz and transport for SOC2; transport, auth and limits for PCI-DSS), and the percentage is the " +
 			"share of mapped checks that pass.",
-		Refs: []string{mcpAnchoredRef(mcpJava+"service/SecurityService.java:795-856,1037-1054",
+		Refs: []string{mcpAnchoredRef(mcpJava+"service/SecurityService.java:796-857,1038-1055",
 			"public Map<String, Object> securityCompliance()", "private String mapToSoc2(String category)")},
 	},
 }, mcpCaveatsScenario)

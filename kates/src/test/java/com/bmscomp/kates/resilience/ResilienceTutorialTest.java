@@ -13,13 +13,14 @@ import java.util.stream.StreamSupport;
 import jakarta.inject.Inject;
 import jakarta.validation.Validator;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.bmscomp.kates.chaos.FaultLimits;
 import com.bmscomp.kates.chaos.ProbeExecutor;
@@ -58,7 +59,7 @@ class ResilienceTutorialTest {
 
     static Stream<String> examples() throws IOException {
         return StreamSupport.stream(read().spliterator(), false)
-                .map(example -> example.get("_name").asText());
+                .map(example -> example.get("_name").asString());
     }
 
     /**
@@ -71,15 +72,16 @@ class ResilienceTutorialTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("examples")
     void sendsOnlyFieldsTheKatesApiReads(String name) throws IOException {
-        ObjectNode request = example(name).deepCopy();
+        ObjectNode request = (ObjectNode) example(name).deepCopy();
         request.remove(request.properties().stream()
                 .map(Map.Entry::getKey)
                 .filter(key -> key.startsWith("_"))
                 .toList());
 
         objectMapper
-                .copy()
+                .rebuild()
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build()
                 .treeToValue(request, ResilienceTestRequest.class);
     }
 
@@ -132,12 +134,12 @@ class ResilienceTutorialTest {
     }
 
     private static JsonNode read() throws IOException {
-        return new ObjectMapper().readTree(TUTORIAL.toFile()).get("examples");
+        return new JsonMapper().readTree(TUTORIAL.toFile()).get("examples");
     }
 
     private static JsonNode example(String name) throws IOException {
         for (JsonNode example : read()) {
-            if (name.equals(example.get("_name").asText())) {
+            if (name.equals(example.get("_name").asString())) {
                 return example;
             }
         }

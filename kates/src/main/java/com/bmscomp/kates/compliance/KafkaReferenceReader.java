@@ -1,6 +1,5 @@
 package com.bmscomp.kates.compliance;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
@@ -14,21 +13,20 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import jakarta.enterprise.context.ApplicationScoped;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.core.exc.InputCoercionException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.cfg.CoercionAction;
-import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.LogicalType;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.exc.InputCoercionException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.CoercionAction;
+import tools.jackson.databind.cfg.CoercionInputShape;
+import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.LogicalType;
 
 import com.bmscomp.kates.api.ApiError;
 import com.bmscomp.kates.compliance.KafkaReference.Kafka;
@@ -115,7 +113,6 @@ public class KafkaReferenceReader {
                             .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail))
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .defaultLeniency(false)
-            .addModule(new JavaTimeModule())
             .build();
 
     /**
@@ -133,12 +130,13 @@ public class KafkaReferenceReader {
         KafkaReference reference;
         try {
             reference = mapper.readValue(body, KafkaReference.class);
-        } catch (JsonMappingException e) {
+        } catch (DatabindException e) {
             throw invalid(Map.of(path(e), reason(e)));
-        } catch (JsonProcessingException e) {
+        } catch (InputCoercionException e) {
+            // Jackson 3 throws it as it is, with the path, where Jackson 2 wrapped it in a mapping exception.
+            throw invalid(Map.of(path(e), "number out of range"));
+        } catch (JacksonException e) {
             throw invalid(Map.of("body", notJson(e)));
-        } catch (IOException e) {
-            throw new IllegalStateException("reading a byte array", e);
         }
         if (reference == null) {
             throw invalid(Map.of("body", "expected a map"));
@@ -167,11 +165,11 @@ public class KafkaReferenceReader {
         return new InvalidReferenceException(ApiError.validationFailed(message, errors));
     }
 
-    private static String path(JsonMappingException e) {
+    private static String path(JacksonException e) {
         StringBuilder path = new StringBuilder();
-        for (JsonMappingException.Reference ref : e.getPath()) {
-            if (ref.getFieldName() != null) {
-                path.append(key(ref.getFieldName()));
+        for (JacksonException.Reference ref : e.getPath()) {
+            if (ref.getPropertyName() != null) {
+                path.append(key(ref.getPropertyName()));
             } else if (ref.getIndex() >= 0) {
                 path.append('[').append(ref.getIndex()).append(']');
             }
@@ -187,7 +185,7 @@ public class KafkaReferenceReader {
         return key.contains(".") ? "[" + key + "]" : "." + key;
     }
 
-    private static String reason(JsonMappingException e) {
+    private static String reason(DatabindException e) {
         if (e instanceof Refusal) {
             return e.getOriginalMessage();
         }
@@ -197,7 +195,7 @@ public class KafkaReferenceReader {
         if (e.getCause() instanceof InputCoercionException) {
             return "number out of range";
         }
-        if (e.getCause() instanceof JsonProcessingException cause) {
+        if (e.getCause() instanceof JacksonException cause) {
             return notJson(cause);
         }
         if (e instanceof MismatchedInputException mismatch && mismatch.getTargetType() != null) {
@@ -213,7 +211,7 @@ public class KafkaReferenceReader {
         return "invalid value";
     }
 
-    private static String notJson(JsonProcessingException e) {
+    private static String notJson(JacksonException e) {
         return "not valid JSON: " + e.getOriginalMessage()
                 + (e.getLocation() != null
                         ? " (line " + e.getLocation().getLineNr() + ", column "

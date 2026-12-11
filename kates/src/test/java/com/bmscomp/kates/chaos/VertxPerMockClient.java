@@ -3,7 +3,7 @@ package com.bmscomp.kates.chaos;
 import java.util.function.Consumer;
 
 import io.fabric8.kubernetes.client.KubernetesClientBuilder;
-import io.fabric8.kubernetes.client.vertx.VertxHttpClientFactory;
+import io.fabric8.kubernetes.client.vertx5.Vertx5HttpClientFactory;
 
 /**
  * Gives each fabric8 mock client a Vert.x instance of its own, closed with
@@ -18,6 +18,6 @@ public class VertxPerMockClient implements Consumer<KubernetesClientBuilder> {
 
     @Override
     public void accept(KubernetesClientBuilder builder) {
-        builder.withHttpClientFactory(new VertxHttpClientFactory());
+        builder.withHttpClientFactory(new Vertx5HttpClientFactory());
     }
 }

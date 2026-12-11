@@ -40,8 +40,8 @@ import com.bmscomp.kates.service.TopicService;
 /**
  * The gRPC surface, which had no client of any kind.
  *
- * <p>Three services are exposed on the same port as REST
- * ({@code quarkus.grpc.server.use-separate-server=false}) and nothing verified
+ * <p>Three services are exposed on the same port as REST (Quarkus 4 has no
+ * separate gRPC server) and nothing verified
  * that they were reachable, that {@code ProtoMapper} produced sane messages, or
  * that the error paths surfaced as gRPC statuses rather than as exceptions on
  * the wire. The proto status enum is not a copy of the domain one — {@code DONE}

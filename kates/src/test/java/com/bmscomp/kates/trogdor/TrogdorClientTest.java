@@ -11,14 +11,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.domain.TestResult.TaskStatus;
 import com.bmscomp.kates.engine.BenchmarkHandle;
@@ -39,7 +40,7 @@ class TrogdorClientTest {
 
     private record Request(String method, String path, String query, String body) {}
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
 
     private final List<Request> requests = new CopyOnWriteArrayList<>();
     private HttpServer coordinator;
@@ -134,15 +135,15 @@ class TrogdorClientTest {
         assertEquals("POST", create.method());
         assertEquals("/coordinator/task/create", create.path());
         JsonNode sent = assertDoesNotThrow(() -> JSON.readTree(create.body()));
-        assertEquals("run-1-produce-0", sent.path("id").asText());
+        assertEquals("run-1-produce-0", sent.path("id").asString());
         JsonNode spec = sent.path("spec");
         assertEquals(
                 "org.apache.kafka.trogdor.workload.ProduceBenchSpec",
-                spec.path("class").asText());
-        assertEquals("node0", spec.path("producerNode").asText());
+                spec.path("class").asString());
+        assertEquals("node0", spec.path("producerNode").asString());
         assertEquals(
                 6, spec.path("activeTopics").path("perf").path("numPartitions").asInt());
-        assertEquals("constant", spec.path("valueGenerator").path("type").asText());
+        assertEquals("constant", spec.path("valueGenerator").path("type").asString());
         assertFalse(spec.has("totalProducers"));
     }
 

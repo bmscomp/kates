@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.databind.json.JsonMapper;
 
 class FaultLimitsTest {
 
@@ -17,7 +17,7 @@ class FaultLimitsTest {
 
     /** A fault as the API reads it: the fields the JSON leaves out get the builder's defaults. */
     private static FaultSpec posted(String json) throws Exception {
-        return new ObjectMapper().readValue(json, FaultSpec.class);
+        return new JsonMapper().readValue(json, FaultSpec.class);
     }
 
     private static FaultSpec posted(String field, int value) throws Exception {

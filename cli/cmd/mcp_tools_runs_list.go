@@ -580,7 +580,7 @@ func mcpRunDecodeSpec(raw json.RawMessage, w *mcpRunSpecWire) (bool, error) {
 // accepts (mcpKafkaTopicRE, mcpAcksRE, mcpCompressionRE, the values
 // TestSpec's bean validation accepts). A stored run can hold others: a
 // schedule saved by a PUT, which runs no bean validation
-// (ScheduleResource.java:224-226), fires its spec as sent, a Kates API
+// (ScheduleResource.java:225-227), fires its spec as sent, a Kates API
 // without the check of a scenario's specs (TestOrchestrator.java:1181-1185)
 // stored a scenario's base spec as sent (TestOrchestrator.java:392-401,
 // 385-389), and one without the check of a gRPC request's fields
@@ -1052,10 +1052,10 @@ var mcpCaveatsRunsList = []mcpCaveat{
 				"private void runIntegrity(", "state.integrityResult = state.verifier.verify("),
 			mcpAnchoredRef(mcpJava+"engine/DataIntegrityVerifier.java:51,224-227",
 				"static final int MAX_LOST_RANGES = 1000;", "if (chaosStartNanos <= 0) {"),
-			mcpAnchoredRef(mcpJava+"persistence/EntityMapper.java:34-43,219-226,246",
+			mcpAnchoredRef(mcpJava+"persistence/EntityMapper.java:35-44,220-227,247",
 				"entity.setIntegrityJson(integrityJson);",
 				".withIntegrity(fromJson(INTEGRITY_JSON, entity.getIntegrityJson(), IntegrityResult.class));",
-				"DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false"),
+				"which reading it back skips."),
 			"kates/src/main/resources/db/migration/V25__test_result_integrity.sql:1-13",
 			mcpJava + "report/ReportGenerator.java:106-132,479-484",
 			mcpAnchoredRef(mcpJava+"engine/SlaEvaluator.java:83-104",

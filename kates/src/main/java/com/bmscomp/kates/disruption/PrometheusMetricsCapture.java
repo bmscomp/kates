@@ -12,10 +12,10 @@ import java.util.*;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.bmscomp.kates.report.ReportSummary;
 
@@ -233,7 +233,7 @@ public class PrometheusMetricsCapture {
         if (results.isArray() && !results.isEmpty()) {
             JsonNode value = results.get(0).path("value");
             if (value.isArray() && value.size() >= 2) {
-                String strVal = value.get(1).asText();
+                String strVal = value.get(1).asString();
                 if ("NaN".equals(strVal) || "+Inf".equals(strVal) || "-Inf".equals(strVal)) {
                     return OptionalDouble.empty();
                 }

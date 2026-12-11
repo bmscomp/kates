@@ -14,7 +14,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.ConfigEntry;
@@ -27,6 +26,8 @@ import org.apache.kafka.common.resource.ResourceType;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @ApplicationScoped
 public class SecurityService {
@@ -41,7 +42,7 @@ public class SecurityService {
     private volatile String baselineTimestamp;
     private final List<Map<String, Object>> scoreHistory = new CopyOnWriteArrayList<>();
 
-    private static final ObjectMapper BASELINE_JSON = new ObjectMapper();
+    private static final ObjectMapper BASELINE_JSON = new JsonMapper();
 
     @Inject
     EntityManager em;

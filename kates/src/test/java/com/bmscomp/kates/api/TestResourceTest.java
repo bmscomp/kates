@@ -25,6 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.bmscomp.kates.SchedulerOffTestProfile;
 import com.bmscomp.kates.domain.TestResult;
@@ -187,7 +188,7 @@ class TestResourceTest {
 
     @Test
     void createTestReturns202Accepted() {
-        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        tools.jackson.databind.ObjectMapper mapper = new JsonMapper();
         when(trogdorClient.createTask(any())).thenReturn(mapper.createObjectNode());
 
         given().contentType("application/json")

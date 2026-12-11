@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.persistence.StatementOrTypedQuery;
 
 import org.eclipse.microprofile.health.HealthCheckResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +37,7 @@ class KatesReadinessCheckTest {
     }
 
     private void databaseUp() {
-        Query query = mock(Query.class);
+        StatementOrTypedQuery query = mock(StatementOrTypedQuery.class);
         when(query.getSingleResult()).thenReturn(1);
         when(em.createNativeQuery("SELECT 1")).thenReturn(query);
     }

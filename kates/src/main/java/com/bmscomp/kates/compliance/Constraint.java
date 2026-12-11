@@ -1,6 +1,5 @@
 package com.bmscomp.kates.compliance;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,18 +8,17 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.deser.ContextualDeserializer;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import io.fabric8.kubernetes.api.model.Quantity;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  * One declared value and how the live one is compared with it. A reference
@@ -87,13 +85,13 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
     }
 
     private static boolean sameText(JsonNode expected, String observed) {
-        String text = expected.asText();
+        String text = expected.asString();
         boolean bool = text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false");
         return bool ? text.equalsIgnoreCase(observed) : text.equals(observed);
     }
 
     /** Reads the bare or the map form, with the field's kind as T. */
-    static final class Reader extends StdDeserializer<Constraint<?>> implements ContextualDeserializer {
+    static final class Reader extends StdDeserializer<Constraint<?>> {
 
         private static final Pattern QUANTITY = Pattern.compile("\\d+(\\.\\d+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?");
 
@@ -109,13 +107,13 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
         }
 
         @Override
-        public JsonDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
+        public ValueDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
             return new Reader(ctxt.getContextualType().containedType(0));
         }
 
         /** An explicit null, as a YAML key with no value, would otherwise drop its rule without a word. */
         @Override
-        public Constraint<?> getNullValue(DeserializationContext ctxt) throws JsonMappingException {
+        public Constraint<?> getNullValue(DeserializationContext ctxt) throws DatabindException {
             throw new Refusal(ctxt.getParser(), "a value is required");
         }
 
@@ -126,7 +124,7 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
         }
 
         @Override
-        public Constraint<?> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public Constraint<?> deserialize(JsonParser p, DeserializationContext ctxt) {
             if (!p.isExpectedStartObjectToken()) {
                 return new Constraint<>(value(p, ctxt), null, null, null, Severity.FAIL);
             }
@@ -135,7 +133,7 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
             Object max = null;
             List<Object> oneOf = null;
             Severity severity = Severity.FAIL;
-            for (String name = p.nextFieldName(); name != null; name = p.nextFieldName()) {
+            for (String name = p.nextName(); name != null; name = p.nextName()) {
                 p.nextToken();
                 try {
                     if (p.currentToken() == JsonToken.VALUE_NULL) {
@@ -149,8 +147,8 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
                         case "severity" -> severity = ctxt.readValue(p, Severity.class);
                         default -> throw new Refusal(p, "unknown field");
                     }
-                } catch (JsonMappingException e) {
-                    throw JsonMappingException.wrapWithPath(e, Constraint.class, name);
+                } catch (DatabindException e) {
+                    throw DatabindException.wrapWithPath(e, Constraint.class, name);
                 }
             }
             if (equalTo == null && min == null && max == null && oneOf == null) {
@@ -176,27 +174,28 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
             return ((Comparable) min).compareTo(max) > 0;
         }
 
-        private Object value(JsonParser p, DeserializationContext ctxt) throws IOException {
+        private Object value(JsonParser p, DeserializationContext ctxt) {
             // Quantity's own deserializer takes any text, 8GB included, and the class annotation that names it
             // wins over a module's, so quantities are read here.
             Object value = kind.hasRawClass(Quantity.class) ? quantity(p) : ctxt.readValue(p, kind);
-            if (value instanceof JsonNode node && !(node.isTextual() || node.isNumber() || node.isBoolean())) {
+            if (value instanceof JsonNode node && !(node.isString() || node.isNumber() || node.isBoolean())) {
                 throw new Refusal(p, "expected text, a number, or true or false");
             }
             return value;
         }
 
         /** As the JSON Schema writes a quantity: text such as 8Gi or 500m, or a number. */
-        private static Quantity quantity(JsonParser p) throws IOException {
+        private static Quantity quantity(JsonParser p) {
             // A number's own text: expanding 1e999999999 to digits would take a gigabyte.
-            String text = p.currentToken().isNumeric() || p.currentToken() == JsonToken.VALUE_STRING ? p.getText() : "";
+            String text =
+                    p.currentToken().isNumeric() || p.currentToken() == JsonToken.VALUE_STRING ? p.getString() : "";
             if (!QUANTITY.matcher(text).matches()) {
                 throw new Refusal(p, "expected a quantity such as 8Gi, 500m or 2");
             }
             return new Quantity(text);
         }
 
-        private Object bound(JsonParser p, DeserializationContext ctxt) throws IOException {
+        private Object bound(JsonParser p, DeserializationContext ctxt) {
             if (kind.hasRawClass(Boolean.class) || kind.hasRawClass(String.class)) {
                 throw new Refusal(p, "min and max need a number, a quantity or a version");
             }
@@ -206,7 +205,7 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
             return value(p, ctxt);
         }
 
-        private List<Object> values(JsonParser p, DeserializationContext ctxt) throws IOException {
+        private List<Object> values(JsonParser p, DeserializationContext ctxt) {
             if (kind.hasRawClass(Boolean.class)) {
                 throw new Refusal(p, "true or false takes equals, not oneOf");
             }
@@ -220,8 +219,8 @@ public record Constraint<T>(T equalTo, T min, T max, List<T> oneOf, Severity sev
                         throw new Refusal(p, "a value is required");
                     }
                     values.add(value(p, ctxt));
-                } catch (JsonMappingException e) {
-                    throw JsonMappingException.wrapWithPath(e, values, values.size());
+                } catch (DatabindException e) {
+                    throw DatabindException.wrapWithPath(e, values, values.size());
                 }
             }
             if (values.isEmpty()) {

@@ -6,7 +6,7 @@ import io.fabric8.kubernetes.client.Config;
 import io.fabric8.kubernetes.client.ConfigBuilder;
 import io.fabric8.kubernetes.client.KubernetesClientException;
 import io.fabric8.kubernetes.client.http.HttpClient;
-import io.fabric8.kubernetes.client.vertx.VertxHttpClientFactory;
+import io.fabric8.kubernetes.client.vertx5.Vertx5HttpClientFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +58,7 @@ class KubernetesNoProxyCustomizerTest {
                 .build();
 
         // newBuilder applies the proxy settings, and is where the entries are checked.
-        HttpClient.Factory factory = new VertxHttpClientFactory();
+        HttpClient.Factory factory = new Vertx5HttpClientFactory();
         KubernetesClientException refused =
                 assertThrows(KubernetesClientException.class, () -> factory.newBuilder(config));
         assertTrue(String.valueOf(refused.getCause()).contains("*.svc.cluster.local"), String.valueOf(refused));

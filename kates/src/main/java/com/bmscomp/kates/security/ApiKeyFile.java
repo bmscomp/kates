@@ -11,10 +11,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.quarkus.runtime.annotations.RegisterForReflection;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
+
+import com.bmscomp.kates.config.Jackson2Reading;
 
 /**
  * The named API keys file ({@code kates.api.keys-file}): one entry per key,
@@ -52,8 +54,9 @@ final class ApiKeyFile {
     private static final Set<String> RESERVED_NAMES = Set.of(ApiKeys.LEGACY, ApiKeys.UNSECURED.name());
     static final Set<String> AGENT_SCOPES = Set.of(Scopes.READ, Scopes.READ_SENSITIVE);
 
-    private static final ObjectMapper YAML =
-            new ObjectMapper(new YAMLFactory()).enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+    private static final ObjectMapper YAML = Jackson2Reading.apply(YAMLMapper.builder())
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     /** One key of the file. */
     record Entry(KatesPrincipal principal, Instant expiresAt, boolean disabled, byte[] sha256) {}

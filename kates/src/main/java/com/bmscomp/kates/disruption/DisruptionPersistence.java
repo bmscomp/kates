@@ -1,8 +1,8 @@
 package com.bmscomp.kates.disruption;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Shared persistence helpers for disruption reports.
@@ -18,7 +18,7 @@ final class DisruptionPersistence {
         try {
             repository.save(toEntity(id, report, objectMapper));
             LOG.info("Persisted disruption report: " + id);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOG.warn("Failed to serialize report for persistence", e);
         }
     }
@@ -28,8 +28,7 @@ final class DisruptionPersistence {
      * list reads and in the report JSON a GET returns, so they are only ever
      * written together.
      */
-    static DisruptionReportEntity toEntity(String id, DisruptionReport report, ObjectMapper objectMapper)
-            throws JsonProcessingException {
+    static DisruptionReportEntity toEntity(String id, DisruptionReport report, ObjectMapper objectMapper) {
         String grade = report.getSlaVerdict() != null ? report.getSlaVerdict().grade() : null;
         String reportJson = objectMapper.writeValueAsString(report);
         String summaryJson = report.getSummary() != null ? objectMapper.writeValueAsString(report.getSummary()) : null;
@@ -45,7 +44,7 @@ final class DisruptionPersistence {
     static DisruptionReport readReport(DisruptionReportEntity entity, ObjectMapper objectMapper) {
         try {
             return objectMapper.readValue(entity.getReportJson(), DisruptionReport.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOG.warn("Failed to deserialize report: " + entity.getId(), e);
             return null;
         }

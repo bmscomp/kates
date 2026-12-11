@@ -6,7 +6,7 @@ Quarkus-based REST API that orchestrates Kafka performance tests, chaos engineer
 
 | Component | Technology |
 |-----------|------------|
-| Framework | Quarkus 3.32.1 (Java 25, Virtual Threads) |
+| Framework | Quarkus 4.0.2 (Java 25, Virtual Threads) |
 | Database | PostgreSQL (Flyway migrations) |
 | Kafka | Strimzi KRaft (no ZooKeeper) |
 | Build | Maven Wrapper (`./mvnw`) |

@@ -8,11 +8,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
  * Each reference cli/examples/conformity ships is one the Kates API reads as
@@ -44,7 +44,7 @@ class KafkaReferenceExamplesTest {
      * converts it.
      */
     static byte[] json(String yaml) throws IOException {
-        return new ObjectMapper().writeValueAsBytes(new YAMLMapper().readTree(yaml));
+        return new JsonMapper().writeValueAsBytes(new YAMLMapper().readTree(yaml));
     }
 
     @ParameterizedTest(name = "{0}")

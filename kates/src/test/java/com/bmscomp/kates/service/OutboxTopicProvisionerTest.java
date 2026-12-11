@@ -122,8 +122,8 @@ class OutboxTopicProvisionerTest {
     @Test
     void channelsOffTheKafkaConnectorNeedNoTopic() {
         Map<String, String> properties = productionChannels();
-        properties.put("mp.messaging.outgoing.test-events-out.connector", "smallrye-in-memory");
-        properties.put("mp.messaging.incoming.test-events-in.connector", "smallrye-in-memory");
+        properties.put("mp.messaging.outgoing.test-events-out.connector", "smallrye-testing");
+        properties.put("mp.messaging.incoming.test-events-in.connector", "smallrye-testing");
 
         assertTrue(OutboxTopicProvisioner.topicsToEnsure(config(properties), BROKER)
                 .isEmpty());
@@ -226,8 +226,8 @@ class OutboxTopicProvisionerTest {
     @Test
     void withoutKafkaChannelsTheClusterIsNeverAsked() {
         Map<String, String> properties = productionChannels();
-        properties.put("mp.messaging.outgoing.test-events-out.connector", "smallrye-in-memory");
-        properties.put("mp.messaging.incoming.test-events-in.connector", "smallrye-in-memory");
+        properties.put("mp.messaging.outgoing.test-events-out.connector", "smallrye-testing");
+        properties.put("mp.messaging.incoming.test-events-in.connector", "smallrye-testing");
 
         provisioner(properties).ensureTopics();
 

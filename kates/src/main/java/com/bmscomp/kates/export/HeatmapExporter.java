@@ -3,7 +3,7 @@ package com.bmscomp.kates.export;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Exports {@link LatencyHeatmapData} in JSON or CSV format for heatmap visualization.

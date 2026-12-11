@@ -23,8 +23,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
 import org.eclipse.microprofile.reactive.messaging.spi.Connector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,8 +54,8 @@ class WebhookEventConsumerTest {
     private static final Duration SILENCE_WINDOW = Duration.ofSeconds(3);
 
     @Inject
-    @Connector("smallrye-in-memory")
-    InMemoryConnector connector;
+    @Connector(TestingConnector.CONNECTOR)
+    TestingConnector connector;
 
     @Inject
     WebhookService webhookService;
@@ -124,8 +124,8 @@ class WebhookEventConsumerTest {
         webhookService.register(new WebhookService.WebhookRegistration(
                 slow, "http://127.0.0.1:" + server.getAddress().getPort() + "/slow", "DONE"));
         try {
-            InMemorySource<TestEvent> events = connector.source("test-events-in");
-            events.send(new TestEvent(
+            TestIncoming<TestEvent> events = connector.incoming("test-events-in");
+            events.deliver(new TestEvent(
                     "slow-run-" + UUID.randomUUID(),
                     "LOAD",
                     TestResult.TaskStatus.DONE,
@@ -148,11 +148,11 @@ class WebhookEventConsumerTest {
 
     @Test
     void aTerminalEventOnTheChannelCallsTheWebhook() throws Exception {
-        InMemorySource<TestEvent> events = connector.source("test-events-in");
+        TestIncoming<TestEvent> events = connector.incoming("test-events-in");
         String runId = "channel-run-" + UUID.randomUUID();
 
-        events.send(new TestEvent(runId, "LOAD", TestResult.TaskStatus.RUNNING, "", System.currentTimeMillis()));
-        events.send(new TestEvent(runId, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
+        events.deliver(new TestEvent(runId, "LOAD", TestResult.TaskStatus.RUNNING, "", System.currentTimeMillis()));
+        events.deliver(new TestEvent(runId, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
 
         String delivery = received.poll(DELIVERY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         assertNotNull(delivery, "the DONE event read from the channel must call the webhook");
@@ -170,13 +170,13 @@ class WebhookEventConsumerTest {
      */
     @Test
     void anEventOlderThanTheLedgerIsSkipped() throws Exception {
-        InMemorySource<TestEvent> events = connector.source("test-events-in");
+        TestIncoming<TestEvent> events = connector.incoming("test-events-in");
         String staleRun = "stale-run-" + UUID.randomUUID();
         String freshRun = "fresh-run-" + UUID.randomUUID();
         long eightDaysAgo = Instant.now().minus(8, ChronoUnit.DAYS).toEpochMilli();
 
-        events.send(new TestEvent(staleRun, "LOAD", TestResult.TaskStatus.DONE, "", eightDaysAgo));
-        events.send(new TestEvent(freshRun, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
+        events.deliver(new TestEvent(staleRun, "LOAD", TestResult.TaskStatus.DONE, "", eightDaysAgo));
+        events.deliver(new TestEvent(freshRun, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
 
         String delivery = received.poll(DELIVERY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         assertNotNull(delivery, "the fresh DONE event, sent after the stale one, must call the webhook");
@@ -199,11 +199,12 @@ class WebhookEventConsumerTest {
         QuarkusTransaction.requiringNew()
                 .run(() -> em.persist(new WebhookRegistrationEntity(legacyHook, base + "/legacy", "ALL")));
         try {
-            InMemorySource<TestEvent> events = connector.source("test-events-in");
+            TestIncoming<TestEvent> events = connector.incoming("test-events-in");
             String doneRun = "done-run-" + UUID.randomUUID();
             String failedRun = "failed-run-" + UUID.randomUUID();
-            events.send(new TestEvent(doneRun, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
-            events.send(new TestEvent(failedRun, "LOAD", TestResult.TaskStatus.FAILED, "", System.currentTimeMillis()));
+            events.deliver(new TestEvent(doneRun, "LOAD", TestResult.TaskStatus.DONE, "", System.currentTimeMillis()));
+            events.deliver(
+                    new TestEvent(failedRun, "LOAD", TestResult.TaskStatus.FAILED, "", System.currentTimeMillis()));
 
             String failedDelivery = failedOnly.poll(DELIVERY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             assertNotNull(failedDelivery, "a FAILED registration must get the FAILED event");

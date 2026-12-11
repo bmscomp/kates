@@ -12,8 +12,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The Trogdor coordinator's REST API, as {@code CoordinatorRestResource} in
