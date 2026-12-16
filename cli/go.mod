@@ -11,7 +11,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/go-pdf/fpdf v0.9.0
-	github.com/google/jsonschema-go v0.4.3
+	github.com/google/jsonschema-go v0.4.4
 	github.com/mattn/go-runewidth v0.0.33
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/muesli/termenv v0.16.0
