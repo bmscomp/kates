@@ -16,8 +16,8 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const REQUEST_TIMEOUT: Duration = Duration::from_mins(1);
 // The operator reads every member's health in turn on each pass. A frozen member takes the
 // connection and never answers, and at REQUEST_TIMEOUT it held back the leader's label for a minute.
-// The pods' own probes give up after 5 s too.
-const HEALTH_TIMEOUT: Duration = Duration::from_secs(5);
+// Above the 5 s /api/health takes to answer while Kafka is down: at 5 s, a Kafka outage hid the leader.
+const HEALTH_TIMEOUT: Duration = Duration::from_secs(8);
 const MAX_BODY: usize = 8 * 1024 * 1024;
 
 /// Told of every call: method, route template (never the URL), status (0 for a network error).
@@ -466,6 +466,21 @@ mod tests {
             "waited {:?}",
             start.elapsed()
         );
+    }
+
+    #[tokio::test]
+    async fn a_member_that_waits_5_s_for_a_kafka_that_is_down_is_still_read() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/api/health"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(json!({"quorum": {"enabled": true, "leader": true, "term": 3}}))
+                    .set_delay(Duration::from_secs(5)),
+            )
+            .mount(&server)
+            .await;
+        assert!(client(&server).quorum().await.unwrap().leader);
     }
 
     #[tokio::test]

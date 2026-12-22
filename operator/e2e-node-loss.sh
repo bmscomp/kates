@@ -102,6 +102,8 @@ else
   fail "$victim has not caught up: '$applied'"
   for pod in "$lead" "$victim"; do
     echo "--- $pod"
+    # Kates' own quorum lines first: Ratis fills the last 60 in seconds.
+    "${k[@]}" logs "$pod" --since=300s | grep -F 'com.bmscomp.kates.quorum' | cut -c1-800 | tail -40
     "${k[@]}" logs "$pod" --since=300s | grep -E 'ratis|Quorum' | cut -c1-800 | tail -60
   done
 fi
