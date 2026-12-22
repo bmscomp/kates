@@ -17,25 +17,41 @@ class EmptyLogCatchUpTest {
 
     @Test
     void asksAfterFifteenSecondsWithAnEmptyLog() {
-        assertFalse(catchUp.decide(at(0), true));
-        assertFalse(catchUp.decide(at(10), true));
-        assertTrue(catchUp.decide(at(15), true));
+        assertFalse(catchUp.decide(at(0), true, true));
+        assertFalse(catchUp.decide(at(10), true, true));
+        assertTrue(catchUp.decide(at(15), true, true));
     }
 
     @Test
     void asksAgainOnlyAMinuteLater() {
-        catchUp.decide(at(0), true);
-        assertTrue(catchUp.decide(at(15), true));
-        assertFalse(catchUp.decide(at(20), true));
-        assertFalse(catchUp.decide(at(70), true));
-        assertTrue(catchUp.decide(at(75), true));
+        catchUp.decide(at(0), true, true);
+        assertTrue(catchUp.decide(at(15), true, true));
+        assertFalse(catchUp.decide(at(20), true, true));
+        assertFalse(catchUp.decide(at(70), true, true));
+        assertTrue(catchUp.decide(at(75), true, true));
     }
 
     @Test
     void aLogThatFillsStartsTheClockOver() {
-        catchUp.decide(at(0), true);
-        assertFalse(catchUp.decide(at(10), false));
-        assertFalse(catchUp.decide(at(15), true));
-        assertTrue(catchUp.decide(at(30), true));
+        catchUp.decide(at(0), true, true);
+        assertFalse(catchUp.decide(at(10), false, true));
+        assertFalse(catchUp.decide(at(15), true, true));
+        assertTrue(catchUp.decide(at(30), true, true));
+    }
+
+    @Test
+    void aMomentWithoutALeaderDoesNotStartTheClockOver() {
+        assertFalse(catchUp.decide(at(0), true, true));
+        assertFalse(catchUp.decide(at(5), true, false));
+        assertFalse(catchUp.decide(at(10), true, true));
+        assertFalse(catchUp.decide(at(15), true, false));
+        assertTrue(catchUp.decide(at(20), true, true));
+    }
+
+    @Test
+    void theClockStartsOnlyOnceALeaderIsKnown() {
+        assertFalse(catchUp.decide(at(0), true, false));
+        assertFalse(catchUp.decide(at(30), true, true));
+        assertTrue(catchUp.decide(at(45), true, true));
     }
 }
