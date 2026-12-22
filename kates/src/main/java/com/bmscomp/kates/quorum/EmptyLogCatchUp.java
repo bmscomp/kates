@@ -14,6 +14,10 @@ import org.jboss.logging.Logger;
  * disk and sends it heartbeats only, while the next leader sends it the whole log
  * ({@link QuorumMember#askLeaderToStepDown}). After 15 s, since a member that just started gets
  * the log within a heartbeat; at most once a minute, should the next leader not help either.
+ *
+ * <p>Such a member knows no leader for a second or two every few seconds: heartbeats it cannot match
+ * reach it too rarely, so it keeps trying an election, which the others refuse. Those gaps do not
+ * start the 15 s over.
  */
 @ApplicationScoped
 public class EmptyLogCatchUp {
@@ -35,15 +39,11 @@ public class EmptyLogCatchUp {
             concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void check() {
         QuorumMember current = quorum.member();
-        boolean emptyUnderLeader = current != null
-                && current.serving()
-                && !current.isLeader()
-                && current.leaderId() != null
-                && current.appliedIndex() < 0;
-        if (!decide(Instant.now(), emptyUnderLeader)) {
+        boolean empty = current != null && current.serving() && !current.isLeader() && current.appliedIndex() < 0;
+        String leader = empty ? current.leaderId() : null;
+        if (!decide(Instant.now(), empty, leader != null)) {
             return;
         }
-        String leader = current.leaderId();
         try {
             current.askLeaderToStepDown(STEP_DOWN_TIMEOUT);
             LOG.warnf(
@@ -54,10 +54,13 @@ public class EmptyLogCatchUp {
         }
     }
 
-    /** Whether to ask the leader to step down now, given whether this member follows it with an empty log. */
-    boolean decide(Instant now, boolean emptyUnderLeader) {
-        if (!emptyUnderLeader) {
+    /** Whether to ask the leader to step down now, given whether this member's log is empty and it knows a leader. */
+    boolean decide(Instant now, boolean empty, boolean leaderKnown) {
+        if (!empty) {
             emptySince = null;
+            return false;
+        }
+        if (!leaderKnown) {
             return false;
         }
         if (emptySince == null) {
