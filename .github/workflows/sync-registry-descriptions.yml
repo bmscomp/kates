@@ -91,7 +91,7 @@ jobs:
         # endpoint (PATCH /v2/repositories/{ns}/{name}), on a legacy path
         # family Docker is retiring — so an unreviewed tag moving under us is
         # a real risk, not a theoretical one.
-        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        uses: peter-evans/dockerhub-description@19aa72802ae6730a0c3106ae5a7927a91d2177d4 # v5.0.1
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           # The same token the three publish workflows use for image pushes.
